@@ -27,6 +27,9 @@ enum {
   STOPWATCH_PI
 } stopwatch_name;
 
+platform_button_t button1 = BUTTON1;
+platform_button_t button2 = BUTTON2;
+
 int main() {
   
   platform_init();

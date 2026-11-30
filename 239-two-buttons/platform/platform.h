@@ -4,7 +4,7 @@
 
 #define PLATFORM_BUTTON_COUNT 2
 
-typedef enum {
+typedef enum platform_button_t {
   BUTTON1,
   BUTTON2
 } platform_button_t;
