@@ -28,7 +28,7 @@ void button_task_init(platform_button_t button,
   button_tasks[button].last_button_action_us = 0;
 }
 
-static bool period_elapsed(uint64_t* last_us) {
+static bool is_timeout(uint64_t* last_us) {
   uint64_t now_us = systime_us();
 
   if (now_us - *last_us < DEBOUNCE_US) {
@@ -55,14 +55,14 @@ void button_task_handle(void) {
         if (state) {
           button_tasks[btn].button_state = BUTTON_STATE_RELEASED;
         } else {
-          if (period_elapsed(&button_tasks[btn].last_button_action_us)) {
+          if (is_timeout(&button_tasks[btn].last_button_action_us)) {
             button_tasks[btn].button_state = BUTTON_STATE_PRESSED;
             button_tasks[btn].presses++;
             button_tasks[btn].button_task_on_press();
           }
         }
         break;
-        
+
       case BUTTON_STATE_PRESSED:
         if (state) {
           button_tasks[btn].last_button_action_us = now_us;
@@ -74,7 +74,7 @@ void button_task_handle(void) {
         if (!state) {
           button_tasks[btn].button_state = BUTTON_STATE_PRESSED;
         } else {
-          if (period_elapsed(&button_tasks[btn].last_button_action_us)) {
+          if (is_timeout(&button_tasks[btn].last_button_action_us)) {
             button_tasks[btn].button_state = BUTTON_STATE_RELEASED;
           }
         }
