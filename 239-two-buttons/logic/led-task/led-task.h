@@ -10,8 +10,6 @@ typedef enum {
     LED_STATE_BLINK,
 } led_state_t;
 
-
-
 void led_task_init(void);
 void led_task_handle(void);
 

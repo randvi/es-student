@@ -14,11 +14,11 @@ const unsigned int DEBOUNCE_US = 20000;
 static button_state_t button_state[PLATFORM_BUTTON_COUNT];
 static uint32_t presses[PLATFORM_BUTTON_COUNT] = {0, 0};
 static uint64_t last_button_action_us[PLATFORM_BUTTON_COUNT];
-static button_task_callback_t button_task_callback[PLATFORM_BUTTON_COUNT];
+static button_task_callback_t button_task_on_press[PLATFORM_BUTTON_COUNT];
 
 void button_task_init(platform_button_t button,
                       button_task_callback_t on_press) {
-  button_task_callback[button] = on_press;
+  button_task_on_press[button] = on_press;
   button_state[button] = BUTTON_STATE_RELEASED;
 }
 
@@ -56,7 +56,7 @@ void button_task_handle(void) {
         if (period_elapsed(&last_button_action_us[btn])) {
           button_state[btn] = BUTTON_STATE_PRESSED;
           presses[btn]++;
-          button_task_callback[btn]();
+          button_task_on_press[btn]();
         }
       }
       break;

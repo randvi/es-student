@@ -3,7 +3,7 @@
 #include "platform.h"
 #include "systime/systime.h"
 
-uint32_t PERIOD[] = {250, 500, 1000};
+static uint32_t PERIOD[] = {250, 500, 1000};
 
 typedef enum {
   LED_PERIOD_250MS,
