@@ -37,27 +37,7 @@ Programming the RP2040 microcontroller in C using pico SDK
 ![](https://github.com/randvi/es-student/actions/workflows/check-2-3-8.yml/badge.svg)       
 ![](https://github.com/randvi/es-student/actions/workflows/check-2-3-9.yml/badge.svg)  
 ![](https://github.com/randvi/es-student/actions/workflows/check-2-3-9d.yml/badge.svg)  
+![](https://github.com/randvi/es-student/actions/workflows/check-3-1-1.yml/badge.svg)  
   
   
-
-
-
-
-
-
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+  
