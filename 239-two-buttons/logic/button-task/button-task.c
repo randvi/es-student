@@ -1,5 +1,7 @@
 #include "button-task.h"
 
+#include <stdlib.h>
+
 #include "systime/systime.h"
 
 typedef enum {
@@ -10,28 +12,33 @@ typedef enum {
 } button_state_t;
 
 const unsigned int DEBOUNCE_US = 20000;
+const unsigned int LONG_PRESS_US = 1000000;
 
 typedef struct {
   button_state_t button_state;
   uint32_t presses;
   uint64_t last_button_action_us;
+  bool is_long_pressed;
   button_task_callback_t button_task_on_press;
+  button_task_callback_t button_task_on_long_press;
 } button_task_t;
 
 static button_task_t button_tasks[PLATFORM_BUTTON_COUNT];
 
-void button_task_init(platform_button_t button,
-                      button_task_callback_t on_press) {
+void button_task_init(platform_button_t button, button_task_callback_t on_press,
+                      button_task_callback_t on_long_press) {
   button_tasks[button].button_task_on_press = on_press;
+  button_tasks[button].button_task_on_long_press = on_long_press;
   button_tasks[button].button_state = BUTTON_STATE_RELEASED;
   button_tasks[button].presses = 0;
   button_tasks[button].last_button_action_us = 0;
+  button_tasks[button].is_long_pressed = false;
 }
 
-static bool is_timeout(uint64_t* last_us) {
+static bool is_timeout(uint64_t* last_us, uint32_t timeout) {
   uint64_t now_us = systime_us();
 
-  if (now_us - *last_us < DEBOUNCE_US) {
+  if (now_us - *last_us < timeout) {
     return false;
   }
 
@@ -55,10 +62,14 @@ void button_task_handle(void) {
         if (state) {
           button_tasks[btn].button_state = BUTTON_STATE_RELEASED;
         } else {
-          if (is_timeout(&button_tasks[btn].last_button_action_us)) {
+          if (is_timeout(&button_tasks[btn].last_button_action_us,
+                         DEBOUNCE_US)) {
+            button_tasks[btn].last_button_action_us = now_us;
             button_tasks[btn].button_state = BUTTON_STATE_PRESSED;
             button_tasks[btn].presses++;
-            button_tasks[btn].button_task_on_press();
+            if (button_tasks[btn].button_task_on_long_press == NULL) {
+              button_tasks[btn].button_task_on_press();
+            }
           }
         }
         break;
@@ -67,6 +78,16 @@ void button_task_handle(void) {
         if (state) {
           button_tasks[btn].last_button_action_us = now_us;
           button_tasks[btn].button_state = BUTTON_STATE_RELEASE;
+        } else {
+          if (is_timeout(&button_tasks[btn].last_button_action_us,
+                         LONG_PRESS_US)) {
+            if (!button_tasks[btn].is_long_pressed) {
+              button_tasks[btn].is_long_pressed = true;
+              if (button_tasks[btn].button_task_on_long_press != NULL) {
+                button_tasks[btn].button_task_on_long_press();
+              }
+            }
+          }
         }
         break;
 
@@ -74,8 +95,15 @@ void button_task_handle(void) {
         if (!state) {
           button_tasks[btn].button_state = BUTTON_STATE_PRESSED;
         } else {
-          if (is_timeout(&button_tasks[btn].last_button_action_us)) {
+          if (is_timeout(&button_tasks[btn].last_button_action_us,
+                         DEBOUNCE_US)) {
             button_tasks[btn].button_state = BUTTON_STATE_RELEASED;
+            if (button_tasks[btn].button_task_on_long_press != NULL) {
+              if (!button_tasks[btn].is_long_pressed) {
+                button_tasks[btn].button_task_on_press();
+              }
+            }
+            button_tasks[btn].is_long_pressed = false;
           }
         }
         break;

@@ -17,7 +17,6 @@ static uint64_t half_period_us;
 static uint64_t last_toggle_us;
 static bool led_on = false;
 
-
 void led_task_init(void) {
   // настраиваем период 1000 мс, состояние «мигает»
   led_task_set_period_ms(1000);
@@ -87,4 +86,9 @@ void led_task_next_state(void) {
 void led_task_next_period(void) {
   led_period = (led_period + 1) % 3;
   led_task_set_period_ms(PERIOD[led_period]);
+}
+
+void led_task_blink(void) {
+  led_state = LED_STATE_BLINK;
+  led_task_set_state(led_state);
 }

@@ -5,8 +5,8 @@
 #define PLATFORM_BUTTON_COUNT 2
 
 typedef enum platform_button_t {
-  BUTTON1,
-  BUTTON2
+  PLATFORM_BUTTON_LED,
+  PLATFORM_BUTTON_PERIOD
 } platform_button_t;
 
 // запускает стандартный ввод-вывод и настраивает выводы
