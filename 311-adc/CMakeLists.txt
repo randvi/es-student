@@ -38,6 +38,7 @@ add_library(logic STATIC
     logic/led-task/led-task.c
     logic/button-task/button-task.c
     logic/pi-task/pi-task.c
+    logic/telemetry-task//telemetry-task.c
 )
   # исходники api, led-task, button-task и pi-task
 
@@ -51,6 +52,7 @@ target_include_directories(logic
     ${CMAKE_CURRENT_SOURCE_DIR}/logic/led-task
     ${CMAKE_CURRENT_SOURCE_DIR}/logic/button-task
     ${CMAKE_CURRENT_SOURCE_DIR}/logic/pi-task
+    ${CMAKE_CURRENT_SOURCE_DIR}/telemetry-task
 )
 
 target_link_libraries(logic 

@@ -4,6 +4,7 @@
 #include <stdlib.h>
 
 #include "api-commands.h"
+#include "api.h"
 #include "button-task/button-task.h"
 #include "device/device.h"
 #include "firmware.h"
@@ -16,6 +17,8 @@
 // прикидка: за член ряда 4 операции с double, 175 + 110 + 190 + 110 = 585
 // тактов; 1 000 000 членов по 585 тактов при 125 МГц — около 4,7 с
 static const uint32_t CALC_PI_TERMS = 1000000;
+// период телеметрии по умолчанию
+#define TELEMETRY_DEFAULT_PERIOD_MS 100
 
 static bool parse_u32(const char* text, uint32_t* value) {
   // strtoul приняла бы и знак: из "-1" получилось бы 4294967295
@@ -157,13 +160,48 @@ static void cmd_profiling_reset(const command_t* command) {
   printf("profiling reset\n");
 }
 
-static void cmd_get_voltage(const command_t *command) {
+static void cmd_get_voltage(const command_t* command) {
   printf("voltage: %.3f V\n", platform_voltage_read());
 }
 
 // температура у platform, ответ temp: <температура> C
-static void cmd_get_temp(const command_t *command) {
+static void cmd_get_temp(const command_t* command) {
   printf("temp: %.1f C\n", platform_temp_read());
+}
+
+// api_print_telemetry(): строка tm: <время> <напряжение %.3f> <температура
+// %.1f>
+void api_print_telemetry(const telemetry_record_t* record) {
+  printf("tm: %llu %.4f %.1f\n", record->time_us, record->voltage_v, record->temp_c);
+
+}
+
+// cmd_tm_start(): аргументов больше одного или аргумент не число — error: usage
+// период не принят задачей — error: period_ms must be at least 10
+// иначе ответ telemetry: started, period <период> ms
+static void cmd_tm_start(const command_t* command) {
+  uint32_t period_ms = 100;
+
+  // parsing
+  if (command->argc != 0 &&
+    (command->argc > 1 || !parse_u32(command->argv[0], &period_ms))) {
+    printf("error: usage tm_start [<period_ms>]\n");
+    return;
+  }
+
+  if (!telemetry_task_start(period_ms)) {
+    printf("error: period_ms must be at least 10\n");
+    return;
+  }
+
+  printf("telemetry: started, period %lu ms\n", telemetry_task_get_period_ms());
+
+}
+
+// cmd_tm_stop(): остановить задачу, ответ telemetry: stopped
+static void cmd_tm_stop(const command_t* command) {
+  telemetry_task_stop();
+  printf("telemetry: stopped\n");
 }
 
 const api_command_t api_commands[] = {
@@ -180,8 +218,10 @@ const api_command_t api_commands[] = {
      cmd_profiling},
     {"profiling_reset", "reset all stopwatch", cmd_profiling_reset},
     {"get_voltage", "voltage on GP26, ADC input 0", cmd_get_voltage},
-    {"get_temp", "chip temperature, degrees Celsius", cmd_get_temp },
-
+    {"get_temp", "chip temperature, degrees Celsius", cmd_get_temp},
+    {"tm_start", "start or restart telemetry with a period in ms",
+     cmd_tm_start},
+    {"tm_stop", "stops telemetry", cmd_tm_stop},
 };
 
 const uint32_t api_command_count =

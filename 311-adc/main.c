@@ -17,14 +17,15 @@
 
 #include "profiling/profiling.h"
 #include "stdio-text-protocol/stdio-text-protocol.h"
-
+#include "telemetry-task/telemetry-task.h"
 
 enum {
   STOPWATCH_LOOP,
   STOPWATCH_COMMAND,
   STOPWATCH_LED,
   STOPWATCH_BUTTON,
-  STOPWATCH_PI
+  STOPWATCH_PI,
+  STOPWATCH_TELEMETRY,
 } stopwatch_name;
 
 int main() {
@@ -33,7 +34,8 @@ int main() {
   stdio_text_protocol_init();
   led_task_init();
   button_task_init(led_task_next_state);
-  
+  telemetry_task_init(api_print_telemetry);
+
   LOG_INF("%s %s\n", FIRMWARE_NAME, FIRMWARE_VERSION);
 
   profiling_stopwatch_init(STOPWATCH_LOOP, "loop");
@@ -41,6 +43,7 @@ int main() {
   profiling_stopwatch_init(STOPWATCH_LED, "led");
   profiling_stopwatch_init(STOPWATCH_BUTTON, "button");
   profiling_stopwatch_init(STOPWATCH_PI, "pi");
+  profiling_stopwatch_init(STOPWATCH_TELEMETRY, "telemetry");
 
   while (1) {
 
@@ -57,6 +60,9 @@ int main() {
     led_task_handle();
     profiling_stop(STOPWATCH_LED);
 
+    profiling_start(STOPWATCH_TELEMETRY);
+    telemetry_task_handle();
+    profiling_stop(STOPWATCH_TELEMETRY);
 
     profiling_start(STOPWATCH_BUTTON);
     button_task_handle();
