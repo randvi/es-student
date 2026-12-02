@@ -172,7 +172,7 @@ static void cmd_get_temp(const command_t* command) {
 // api_print_telemetry(): строка tm: <время> <напряжение %.3f> <температура
 // %.1f>
 void api_print_telemetry(const telemetry_record_t* record) {
-  printf("tm: %llu %.4f %.1f\n", record->time_us, record->voltage_v, record->temp_c);
+  printf("tm: %llu %.3f %.1f\n", record->time_us, record->voltage_v, record->temp_c);
 
 }
 
