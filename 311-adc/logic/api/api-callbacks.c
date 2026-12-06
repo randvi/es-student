@@ -204,6 +204,18 @@ static void cmd_tm_stop(const command_t* command) {
   printf("telemetry: stopped\n");
 }
 
+// cmd_charge_on(): включить заряд, ответ charge: on
+static void cmd_charge_on(const command_t* command) {
+  platform_charge_set(CHARGE_ON);
+  printf("charge: on\n");
+}
+
+// cmd_charge_off(): выключить заряд, ответ charge: off
+static void cmd_charge_off(const command_t* command) {
+  platform_charge_set(CHARGE_OFF);
+  printf("charge: off\n");
+}
+
 const api_command_t api_commands[] = {
     {"info", "device passport", cmd_info},
     {"uptime", "time since reset", cmd_uptime},
@@ -222,6 +234,8 @@ const api_command_t api_commands[] = {
     {"tm_start", "start or restart telemetry with a period in ms",
      cmd_tm_start},
     {"tm_stop", "stops telemetry", cmd_tm_stop},
+    {"charge_on", "enable charge on GP22", cmd_charge_on},
+    {"charge_off", "disable charge on GP22", cmd_charge_off},
 };
 
 const uint32_t api_command_count =

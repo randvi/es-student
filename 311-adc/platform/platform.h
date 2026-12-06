@@ -2,6 +2,9 @@
 
 #include <stdbool.h>
 
+#define CHARGE_ON  true
+#define CHARGE_OFF false
+
 // запускает стандартный ввод-вывод и настраивает выводы
 void platform_init(void);
 
@@ -15,3 +18,5 @@ float platform_voltage_read(void);
 
 // температура кристалла по встроенному датчику, градусы Цельсия
 float platform_temp_read(void);
+
+void platform_charge_set(bool on);
