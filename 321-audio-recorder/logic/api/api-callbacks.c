@@ -258,8 +258,7 @@ static void cmd_cap_start(const command_t* command) {
   uint32_t count = 0;
   uint32_t period_us = 0;
 
-  if (command->argc == 0 ||
-      (command->argc > 2 || !parse_u32(command->argv[0], &count) ||
+  if ((command->argc != 2 || !parse_u32(command->argv[0], &count) ||
        !parse_u32(command->argv[1], &period_us))) {
     printf("error: usage cap_start <N> <period_us>\n");
     return;
