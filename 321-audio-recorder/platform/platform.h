@@ -1,3 +1,4 @@
+
 #pragma once
 
 #include <stdbool.h>
@@ -5,6 +6,19 @@
 
 #define CHARGE_ON  true
 #define CHARGE_OFF false
+
+#define PLATFORM_CAPTURE_MAX 2000
+
+// итог захвата по будильнику: отсчёты, разброс интервалов
+// и доля времени ядра внутри обработчика, в процентах
+typedef struct {
+    const uint16_t *samples;
+    uint32_t count;
+    uint32_t period_us;
+    uint32_t min_interval_us;
+    uint32_t max_interval_us;
+    float handler_percent;
+} platform_capture_t;
 
 // запускает стандартный ввод-вывод и настраивает выводы
 void platform_init(void);
@@ -28,3 +42,11 @@ bool platform_blink_start(uint32_t period_ms);
 
 // гасит светодиод и возвращает число переключений с запуска
 uint32_t platform_blink_stop(void);
+
+// занят ли АЦП захватом
+bool platform_adc_busy(void);
+
+bool platform_capture_start(uint32_t count, uint32_t period_us);
+bool platform_capture_done(void);
+
+void platform_capture_get(platform_capture_t *capture);

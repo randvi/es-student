@@ -161,11 +161,19 @@ static void cmd_profiling_reset(const command_t* command) {
 }
 
 static void cmd_get_voltage(const command_t* command) {
+  if (platform_adc_busy()) {
+    printf("error: adc busy\n");
+    return;
+  }
   printf("voltage: %.3f V\n", platform_voltage_read());
 }
 
 // температура у platform, ответ temp: <температура> C
 static void cmd_get_temp(const command_t* command) {
+  if (platform_adc_busy()) {
+    printf("error: adc busy\n");
+    return;
+  }
   printf("temp: %.1f C\n", platform_temp_read());
 }
 
@@ -182,6 +190,10 @@ void api_print_telemetry(const telemetry_record_t* record) {
 static void cmd_tm_start(const command_t* command) {
   uint32_t period_ms = 100;
 
+  if (platform_adc_busy()) {
+    printf("error: adc busy\n");
+    return;
+  }
   // parsing
   if (command->argc != 0 &&
       (command->argc > 1 || !parse_u32(command->argv[0], &period_ms))) {
@@ -241,6 +253,65 @@ static void cmd_timer_blink_stop(const command_t* command) {
   printf("timer_blink: stopped, %lu toggles\n", platform_blink_stop());
 }
 
+//
+static void cmd_cap_start(const command_t* command) {
+  uint32_t count = 0;
+  uint32_t period_us = 0;
+
+  if (command->argc == 0 ||
+      (command->argc > 2 || !parse_u32(command->argv[0], &count) ||
+       !parse_u32(command->argv[1], &period_us))) {
+    printf("error: usage cap_start <N> <period_us>\n");
+    return;
+  }
+
+  if (count == 0 || count > PLATFORM_CAPTURE_MAX || period_us < 10) {
+    printf("error: N must be 1..2000, period_us at least 10\n");
+    return;
+  }
+
+  if (!platform_capture_start(count, period_us)) {
+    printf("error: adc busy\n");
+    return;
+  }
+
+  printf("capture: started, %lu samples, period %lu us\n", count, period_us);
+}
+
+// cmd_cap_dump(): захвата не было — error: no capture
+// строка capture: <N> samples, period <период> us, interval <мин>..<макс> us,
+// handler <доля> % коды строками cap: по 16
+static void cmd_cap_dump(const command_t* command) {
+  if (!platform_capture_done()) {
+    printf("error: no capture\n");
+    return;
+  }
+  platform_capture_t capture;
+  platform_capture_get(&capture);
+  printf(
+      "capture: %lu samples, period %lu us, interval %lu..%lu us, handler %.1f "
+      "%%\n",
+      capture.count, capture.period_us, capture.min_interval_us,
+      capture.max_interval_us, capture.handler_percent);
+
+  uint32_t i = 0;
+  for (; i + 16 <= capture.count; i += 16) {
+    printf("cap: ");
+    for (uint32_t j = 0; j < 15; ++j) {
+      printf("%u ", capture.samples[i + j]);
+    }
+    printf("%u\n", capture.samples[i + 15]);
+  }
+
+  if (i < capture.count) {
+    printf("cap: ");
+    for (; i + 1 < capture.count; ++i) {
+      printf("%u ", capture.samples[i]);
+    }
+    printf("%u\n", capture.samples[i]);
+  }
+}
+
 const api_command_t api_commands[] = {
     {"info", "device passport", cmd_info},
     {"uptime", "time since reset", cmd_uptime},
@@ -265,6 +336,8 @@ const api_command_t api_commands[] = {
      cmd_timer_blink_start},
     {"timer_blink_stop", "stop timer blink, number of toggles",
      cmd_timer_blink_stop},
+    {"cap_start", "capture start", cmd_cap_start},
+    {"cap_dump", "capture dump", cmd_cap_dump},
 };
 
 const uint32_t api_command_count =
