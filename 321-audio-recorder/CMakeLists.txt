@@ -25,6 +25,7 @@ target_include_directories(platform PUBLIC
 target_link_libraries(platform PRIVATE
     pico_stdlib
     hardware_adc
+    hardware_dma
 )
 
 # путь к заголовкам — папка проекта, platform подключает pico_stdlib как PRIVATE;
@@ -38,7 +39,8 @@ add_library(logic STATIC
     logic/led-task/led-task.c
     logic/button-task/button-task.c
     logic/pi-task/pi-task.c
-    logic/telemetry-task//telemetry-task.c
+    logic/telemetry-task/telemetry-task.c
+    logic/block-task/block-task.c
 )
   # исходники api, led-task, button-task и pi-task
 
@@ -53,6 +55,7 @@ target_include_directories(logic
     ${CMAKE_CURRENT_SOURCE_DIR}/logic/button-task
     ${CMAKE_CURRENT_SOURCE_DIR}/logic/pi-task
     ${CMAKE_CURRENT_SOURCE_DIR}/telemetry-task
+     ${CMAKE_CURRENT_SOURCE_DIR}/block-task
 )
 
 target_link_libraries(logic 

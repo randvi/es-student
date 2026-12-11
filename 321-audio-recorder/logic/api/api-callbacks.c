@@ -13,6 +13,7 @@
 #include "platform/platform.h"
 #include "profiling/profiling.h"
 #include "systime/systime.h"
+#include "block-task/block-task.h"
 
 // прикидка: за член ряда 4 операции с double, 175 + 110 + 190 + 110 = 585
 // тактов; 1 000 000 членов по 585 тактов при 125 МГц — около 4,7 с
@@ -311,6 +312,44 @@ static void cmd_cap_dump(const command_t* command) {
   }
 }
 
+void print_dma_cap(const uint16_t *samples, uint32_t count, uint32_t time_us) {
+  uint64_t dma_time_expexted_us = count * 1000000 / PLATFORM_SAMPLE_RATE_HZ;
+  uint32_t total_sum = 0;
+  uint16_t min_el = samples[0];
+  uint16_t max_el = samples[0];
+  for (uint32_t i = 1; i < count; i++) {
+    if (samples[i] < min_el) min_el = samples[i];
+    if (samples[i] > max_el) max_el = samples[i];
+    total_sum += samples[i];
+  } 
+
+  printf("print_dma_cap_after_for, count : %lu\n", count );
+  /*
+  printf("dma_cap: %lu samples in %lu us, expected %llu us, min %u max %u mean %.1f\n", count, time_us, dma_time_expexted_us, min_el, max_el, (float)total_sum/count);
+  */
+
+  printf("dma_cap: %lu samples in %lu us\n", count, time_us);
+}
+
+static void cmd_dma_cap(const command_t* command) {
+  uint32_t count = 0;
+
+  if (command->argc != 1 || !parse_u32(command->argv[0], &count)) {
+    printf("error: usage dma_cap <N>\n");
+    return;
+  }
+
+  if (count == 0 || count > PLATFORM_BLOCK_MAX) {
+    printf("eerror: N must be 1..8192\n");
+    return;
+  }
+
+  if (!block_task_start(count, print_dma_cap)) {
+    printf("error: adc busy\n");
+  }
+
+}
+
 const api_command_t api_commands[] = {
     {"info", "device passport", cmd_info},
     {"uptime", "time since reset", cmd_uptime},
@@ -337,6 +376,8 @@ const api_command_t api_commands[] = {
      cmd_timer_blink_stop},
     {"cap_start", "capture start", cmd_cap_start},
     {"cap_dump", "capture dump", cmd_cap_dump},
+    {"dma_cap", "dma capture", cmd_dma_cap},
+
 };
 
 const uint32_t api_command_count =
