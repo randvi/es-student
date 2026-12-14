@@ -1,6 +1,6 @@
 /*  cmake -G "Unix Makefiles" ..
     Copy-Item .\321_audio_recorder.uf2 D:\
-    arm-none-eabi-size .\321_audio_recorder.elf.
+    arm-none-eabi-size .\321_audio_recorder.elf
 */
 
 #include <stdio.h>

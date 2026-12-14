@@ -22,8 +22,10 @@ target_include_directories(platform PUBLIC
      ${CMAKE_CURRENT_SOURCE_DIR}/platform
 )
 
-target_link_libraries(platform PRIVATE
+target_link_libraries(platform
+    PUBLIC  
     pico_stdlib
+    PRIVATE
     hardware_adc
     hardware_dma
 )
@@ -54,8 +56,8 @@ target_include_directories(logic
     ${CMAKE_CURRENT_SOURCE_DIR}/logic/led-task
     ${CMAKE_CURRENT_SOURCE_DIR}/logic/button-task
     ${CMAKE_CURRENT_SOURCE_DIR}/logic/pi-task
-    ${CMAKE_CURRENT_SOURCE_DIR}/telemetry-task
-     ${CMAKE_CURRENT_SOURCE_DIR}/block-task
+    ${CMAKE_CURRENT_SOURCE_DIR}/logic/telemetry-task
+    ${CMAKE_CURRENT_SOURCE_DIR}/logic/block-task
 )
 
 target_link_libraries(logic 
@@ -94,5 +96,9 @@ target_link_libraries(${PROJECT_NAME}
 
 pico_enable_stdio_usb(${PROJECT_NAME} 1)
 pico_enable_stdio_uart(${PROJECT_NAME} 0)
+
+target_compile_definitions(${PROJECT_NAME} PRIVATE
+    PICO_STACK_SIZE=0x1000
+)
 
 pico_add_extra_outputs(${PROJECT_NAME})

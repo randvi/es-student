@@ -5,6 +5,7 @@
 
 #include "api-commands.h"
 #include "api.h"
+#include "block-task/block-task.h"
 #include "button-task/button-task.h"
 #include "device/device.h"
 #include "firmware.h"
@@ -13,7 +14,6 @@
 #include "platform/platform.h"
 #include "profiling/profiling.h"
 #include "systime/systime.h"
-#include "block-task/block-task.h"
 
 // прикидка: за член ряда 4 операции с double, 175 + 110 + 190 + 110 = 585
 // тактов; 1 000 000 членов по 585 тактов при 125 МГц — около 4,7 с
@@ -312,23 +312,22 @@ static void cmd_cap_dump(const command_t* command) {
   }
 }
 
-void print_dma_cap(const uint16_t *samples, uint32_t count, uint32_t time_us) {
-  uint64_t dma_time_expexted_us = count * 1000000 / PLATFORM_SAMPLE_RATE_HZ;
-  uint32_t total_sum = 0;
+void print_dma_cap(const uint16_t* samples, uint32_t count, uint32_t time_us) {
+  uint64_t dma_time_expected_us = count * 1000000ULL / PLATFORM_SAMPLE_RATE_HZ;
+  uint32_t total_sum = samples[0];
   uint16_t min_el = samples[0];
   uint16_t max_el = samples[0];
   for (uint32_t i = 1; i < count; i++) {
     if (samples[i] < min_el) min_el = samples[i];
     if (samples[i] > max_el) max_el = samples[i];
     total_sum += samples[i];
-  } 
+  }
 
-  printf("print_dma_cap_after_for, count : %lu\n", count );
-  /*
-  printf("dma_cap: %lu samples in %lu us, expected %llu us, min %u max %u mean %.1f\n", count, time_us, dma_time_expexted_us, min_el, max_el, (float)total_sum/count);
-  */
+  printf(
+      "dma_cap: %lu samples in %lu us, expected %llu us, min %u max %u mean %.1f\n",
+      count, time_us, dma_time_expected_us, min_el, max_el,
+      (float)total_sum / count);
 
-  printf("dma_cap: %lu samples in %lu us\n", count, time_us);
 }
 
 static void cmd_dma_cap(const command_t* command) {
@@ -340,14 +339,13 @@ static void cmd_dma_cap(const command_t* command) {
   }
 
   if (count == 0 || count > PLATFORM_BLOCK_MAX) {
-    printf("eerror: N must be 1..8192\n");
+    printf("error: N must be 1..8192\n");
     return;
   }
 
   if (!block_task_start(count, print_dma_cap)) {
     printf("error: adc busy\n");
   }
-
 }
 
 const api_command_t api_commands[] = {

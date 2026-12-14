@@ -69,6 +69,7 @@ static void on_block_done(void) {
 void platform_init(void) {
   // stdio
   stdio_init_all();
+
   // led
   gpio_init(LED_PIN);
   gpio_set_dir(LED_PIN, GPIO_OUT);
@@ -186,7 +187,7 @@ bool platform_capture_start(uint32_t count, uint32_t period_us) {
   return true;
 }
 
-bool platform_adc_busy(void) { return adc_user == ADC_CAPTURE; }
+bool platform_adc_busy(void) { return adc_user != ADC_FREE; }
 
 bool platform_capture_done(void) {
   return (capture_count != 0) && (adc_user == ADC_FREE);

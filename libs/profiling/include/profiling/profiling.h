@@ -6,7 +6,7 @@
 #define PROFILING_ENABLED 1
 #endif
 
-#define profiling_stopwatch_count 6
+#define profiling_stopwatch_count 7
 
 typedef struct {
   const char *name;
